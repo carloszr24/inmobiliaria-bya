@@ -6,7 +6,7 @@ export function HeroCarousel() {
   return (
     <div className="absolute inset-0 z-0">
       <Image
-        src="/images/byainmo1.png"
+        src="/images/torrox.png"
         alt=""
         fill
         priority

@@ -1,9 +1,9 @@
 export type Locale = 'es' | 'en' | 'de'
 
-export const LOCALES: { code: Locale; label: string }[] = [
-  { code: 'es', label: 'ES' },
-  { code: 'en', label: 'EN' },
-  { code: 'de', label: 'DE' },
+export const LOCALES: { code: Locale; label: string; flag: string; ariaLabel: string }[] = [
+  { code: 'es', label: 'ES', flag: '🇪🇸', ariaLabel: 'Español' },
+  { code: 'en', label: 'EN', flag: '🇬🇧', ariaLabel: 'English' },
+  { code: 'de', label: 'DE', flag: '🇩🇪', ariaLabel: 'Deutsch' },
 ]
 
 export const DEFAULT_LOCALE: Locale = 'es'
