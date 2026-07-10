@@ -1,8 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { SERVICE_ITEMS, COMPANY_DESCRIPTION } from '@/data/services'
+import { useMemo } from 'react'
 import { BrandName } from '@/components/BrandName'
+import { useTranslation } from '@/components/i18n/LanguageProvider'
+import { getTranslatedServices } from '@/lib/i18n/dictionaries'
 
 function HomeIcon() {
   return (
@@ -63,47 +65,45 @@ function GlobeIcon() {
 
 const serviceIcons = [HomeIcon, ChartIcon, BriefcaseIcon, FileIcon, BuildingIcon, GlobeIcon]
 
-const services = SERVICE_ITEMS.map((service, index) => ({
-  ...service,
-  icon: serviceIcons[index] ?? HomeIcon,
-}))
-
 export default function SobreNosotrosPage() {
+  const { t } = useTranslation()
+
+  const services = useMemo(() => {
+    return getTranslatedServices(t.services).map((service, index) => ({
+      ...service,
+      icon: serviceIcons[index] ?? HomeIcon,
+    }))
+  }, [t])
+
+  const stats = [
+    { value: t.about.stat1Value, desc: t.about.stat1Desc },
+    { value: t.about.stat2Value, desc: t.about.stat2Desc },
+    { value: t.about.stat3Value, desc: t.about.stat3Desc },
+  ]
+
   return (
     <div className="pt-24 md:pt-[8.5rem]">
       <section className="bg-stone-950 text-white py-20 px-6 md:px-10">
         <div className="max-w-7xl mx-auto">
-          <p className="text-brand-green text-xs tracking-[0.3em] uppercase mb-4">Quiénes somos</p>
+          <p className="text-brand-green text-xs tracking-[0.3em] uppercase mb-4">{t.about.eyebrow}</p>
           <h1 className="font-display text-5xl md:text-6xl font-light">
-            Sobre <BrandName />
+            {t.about.title} <BrandName />
           </h1>
-          <p className="text-stone-400 mt-4 text-lg font-light max-w-2xl leading-relaxed">
-            Más de 30 años de experiencia en servicios inmobiliarios en Almería.
-          </p>
+          <p className="text-stone-400 mt-4 text-lg font-light max-w-2xl leading-relaxed">{t.about.subtitle}</p>
         </div>
       </section>
 
       <section className="py-20 px-6 md:px-10 max-w-4xl mx-auto">
         <div className="space-y-6 text-stone-600 text-lg leading-relaxed text-justify">
-          <p>{COMPANY_DESCRIPTION}</p>
-          <p>
-            Nuestro equipo te acompaña en cada fase del proceso: desde la valoración inicial hasta la firma en
-            notaría, pasando por la negociación, la documentación y los trámites en el Registro de la Propiedad.
-          </p>
-          <p>
-            Ya sea que busques vender, comprar, alquilar o necesites gestionar una herencia, en Inversiones Playmar
-            encontrarás profesionales preparados que se encargan de todo con transparencia y dedicación.
-          </p>
+          <p>{t.about.description}</p>
+          <p>{t.about.paragraph2}</p>
+          <p>{t.about.paragraph3}</p>
         </div>
       </section>
 
       <section className="py-24 px-6 md:px-10 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-          {[
-            { value: '30+ años', desc: 'Experiencia contrastada en el sector inmobiliario de Almería.' },
-            { value: 'Confianza', desc: 'Servicio profesional y transparente en cada operación.' },
-            { value: 'Perito tasador', desc: 'Valoraciones respaldadas por un tasador titulado.' },
-          ].map((item) => (
+          {stats.map((item) => (
             <div key={item.value} className="p-8">
               <div className="w-1 h-8 bg-gold mx-auto mb-6" />
               <h3 className="font-display text-2xl font-light text-stone-900 mb-3">{item.value}</h3>
@@ -116,8 +116,8 @@ export default function SobreNosotrosPage() {
       <section className="bg-stone-50 py-24 px-6 md:px-10">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-gold text-xs tracking-[0.3em] uppercase mb-4">Lo que hacemos</p>
-            <h2 className="section-title">Servicios inmobiliarios</h2>
+            <p className="text-gold text-xs tracking-[0.3em] uppercase mb-4">{t.about.whatWeDo}</p>
+            <h2 className="section-title">{t.about.servicesTitle}</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {services.map((service) => (
@@ -139,12 +139,10 @@ export default function SobreNosotrosPage() {
       </section>
 
       <section className="bg-stone-950 text-white py-20 px-6 md:px-10 text-center">
-        <h2 className="font-display text-4xl font-light mb-6">¿Hablamos?</h2>
-        <p className="text-stone-400 mb-10 max-w-md mx-auto">
-          Cuéntanos tu situación y encontraremos la mejor solución para ti.
-        </p>
+        <h2 className="font-display text-4xl font-light mb-6">{t.about.talkTitle}</h2>
+        <p className="text-stone-400 mb-10 max-w-md mx-auto">{t.about.talkSubtitle}</p>
         <Link href="/contacto" className="btn-gold px-10 py-4 text-sm">
-          Contactar ahora
+          {t.about.contactCta}
         </Link>
       </section>
     </div>

@@ -21,7 +21,7 @@ export type LeadNotificationPayload = {
 
 const BRAND_GREEN = '#06763B'
 const BRAND_YELLOW = '#FDE204'
-const SITE_URL = 'https://inversionesplaymar.es'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://inmobiliaria-bya.vercel.app'
 
 function escapeHtml(value: string): string {
   return value
@@ -220,7 +220,7 @@ function buildEmailContent(record: LeadNotificationPayload) {
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;margin:0 auto">
       <tr>
         <td style="background:${BRAND_GREEN};border-radius:12px 12px 0 0;padding:20px 24px">
-          <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.82)">Inversiones Playmar</div>
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.82)">Inmobiliaria ByA</div>
           <div style="margin-top:8px;font-size:22px;font-weight:700;line-height:1.25;color:#ffffff">${escapeHtml(headline)}</div>
         </td>
       </tr>
@@ -240,7 +240,7 @@ function buildEmailContent(record: LeadNotificationPayload) {
       </tr>
       <tr>
         <td style="background:#fafaf9;border:1px solid #e7e5e4;border-top:none;border-radius:0 0 12px 12px;padding:16px 24px;text-align:center">
-          <a href="${SITE_URL}" style="font-size:13px;color:#78716c;text-decoration:none">inversionesplaymar.es</a>
+          <a href="${SITE_URL}" style="font-size:13px;color:#78716c;text-decoration:none">${SITE_URL.replace(/^https?:\/\//, '')}</a>
         </td>
       </tr>
     </table>
@@ -251,7 +251,7 @@ function buildEmailContent(record: LeadNotificationPayload) {
 }
 
 function notificationRecipients(): string[] {
-  const raw = process.env.LEADS_NOTIFICATION_EMAIL?.trim() || 'inversionesplaymar@gmail.com'
+  const raw = process.env.LEADS_NOTIFICATION_EMAIL?.trim() || ''
   return raw
     .split(',')
     .map((email) => email.trim())
@@ -276,7 +276,7 @@ export async function sendLeadNotificationEmail(
   }
 
   const from =
-    process.env.RESEND_FROM_EMAIL?.trim() || 'Inversiones Playmar <onboarding@resend.dev>'
+    process.env.RESEND_FROM_EMAIL?.trim() || 'Inmobiliaria ByA <onboarding@resend.dev>'
 
   const { text, html, subject } = buildEmailContent(record)
   const body: Record<string, unknown> = {

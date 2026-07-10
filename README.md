@@ -1,4 +1,4 @@
-# Inversiones Playmar — Web
+# Inmobiliaria ByA — Web
 
 Next.js + TypeScript + Tailwind
 

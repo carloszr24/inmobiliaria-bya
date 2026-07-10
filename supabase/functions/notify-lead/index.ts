@@ -18,9 +18,9 @@ type WebhookPayload = {
 }
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
-const TO_EMAIL = Deno.env.get('LEADS_NOTIFICATION_EMAIL') ?? 'inversionesplaymar@gmail.com'
+const TO_EMAIL = Deno.env.get('LEADS_NOTIFICATION_EMAIL') ?? ''
 const FROM_EMAIL =
-  Deno.env.get('RESEND_FROM_EMAIL') ?? 'Inversiones Playmar <onboarding@resend.dev>'
+  Deno.env.get('RESEND_FROM_EMAIL') ?? 'Inmobiliaria ByA <onboarding@resend.dev>'
 const WEBHOOK_SECRET = Deno.env.get('LEAD_WEBHOOK_SECRET')
 
 function unauthorized() {
@@ -56,7 +56,7 @@ function buildEmailContent(record: LeadRecord) {
     ['Mensaje', record.notes || 'No indicado'],
   ]
 
-  const text = ['Nuevo lead recibido en Inversiones Playmar', '', ...lines.map(([k, v]) => `${k}: ${v}`)].join(
+  const text = ['Nuevo lead recibido en Inmobiliaria ByA', '', ...lines.map(([k, v]) => `${k}: ${v}`)].join(
     '\n'
   )
 

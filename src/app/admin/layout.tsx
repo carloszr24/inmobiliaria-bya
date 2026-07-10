@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { AdminNav } from '@/components/admin/AdminNav'
 
 export const metadata: Metadata = {
-  title: 'Panel Admin | Playmar',
+  title: 'Panel Admin | Inmobiliaria ByA',
   robots: { index: false, follow: false },
 }
 
@@ -13,7 +13,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <header className="bg-stone-950 text-white px-6 py-4 flex items-center justify-between">
         <div className="flex items-center">
           <span className="font-display text-lg font-medium">
-            <span className="text-gold">Playmar</span>
+            <span className="text-gold">ByA</span>
             <span className="text-stone-400 text-xs ml-2 font-sans font-normal tracking-widest uppercase">Admin</span>
           </span>
           <AdminNav />

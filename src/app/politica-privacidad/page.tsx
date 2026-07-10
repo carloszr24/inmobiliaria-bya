@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { LegalPageShell } from '@/components/legal/LegalPageShell'
 import { AGENT, CONTACT, LEGAL, hasEmail } from '@/lib/contact'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://inversionesplaymar.es'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://inmobiliaria-bya.vercel.app'
 
 export const metadata = {
   title: `Política de privacidad | ${AGENT.name}`,

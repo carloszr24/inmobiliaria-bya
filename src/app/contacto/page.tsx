@@ -1,9 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
-  BUSINESS_HOURS,
   BUSINESS_HOURS_SCHEDULE,
   CONTACT,
   OFFICES,
@@ -14,6 +13,8 @@ import {
   whatsappDisplay,
   whatsappHref,
 } from '@/lib/contact'
+import { useTranslation } from '@/components/i18n/LanguageProvider'
+import { DAY_LABELS } from '@/lib/i18n/dictionaries'
 
 function MapPinIcon() {
   return (
@@ -42,10 +43,20 @@ function MailIcon() {
 }
 
 export default function ContactoPage() {
+  const { t, locale } = useTranslation()
   const [form, setForm] = useState({ nombre: '', email: '', telefono: '', mensaje: '' })
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  const schedule = useMemo(
+    () =>
+      BUSINESS_HOURS_SCHEDULE.map((item, index) => ({
+        day: DAY_LABELS[locale][index] ?? item.day,
+        hours: item.hours === 'Cerrado' ? t.contact.closed : item.hours,
+      })),
+    [locale, t.contact.closed]
+  )
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -74,7 +85,7 @@ export default function ContactoPage() {
       }
       setSent(true)
     } catch {
-      setError('No se pudo enviar el formulario. Prueba de nuevo en unos minutos.')
+      setError(t.contact.formError)
     } finally {
       setLoading(false)
     }
@@ -84,11 +95,9 @@ export default function ContactoPage() {
     <div className="pt-24 md:pt-[8.5rem]">
       <div className="bg-stone-950 text-white py-20 px-6 md:px-10">
         <div className="max-w-7xl mx-auto">
-          <p className="text-gold text-xs tracking-[0.3em] uppercase mb-4">Contacto</p>
-          <h1 className="font-display text-5xl md:text-6xl font-light">Estamos aquí para ayudarte</h1>
-          <p className="text-stone-400 mt-4 text-lg font-light max-w-md">
-            Escríbenos o llámanos. Te responderemos en menos de 24 horas.
-          </p>
+          <p className="text-gold text-xs tracking-[0.3em] uppercase mb-4">{t.contact.eyebrow}</p>
+          <h1 className="font-display text-5xl md:text-6xl font-light">{t.contact.title}</h1>
+          <p className="text-stone-400 mt-4 text-lg font-light max-w-md">{t.contact.subtitle}</p>
         </div>
       </div>
 
@@ -98,67 +107,61 @@ export default function ContactoPage() {
             {sent ? (
               <div className="bg-emerald-50 border border-emerald-200 p-10 text-center">
                 <span className="text-4xl mb-4 block">✓</span>
-                <h3 className="font-medium text-emerald-800 text-lg mb-2">Mensaje enviado</h3>
-                <p className="text-emerald-600 text-sm">
-                  Nos pondremos en contacto contigo en las próximas horas.
-                </p>
+                <h3 className="font-medium text-emerald-800 text-lg mb-2">{t.contact.formSuccess}</h3>
+                <p className="text-emerald-600 text-sm">{t.contact.formSuccessDetail}</p>
                 <button
                   onClick={() => { setSent(false); setForm({ nombre: '', email: '', telefono: '', mensaje: '' }) }}
                   className="mt-6 text-sm text-emerald-700 underline hover:no-underline"
                 >
-                  Enviar otro mensaje
+                  {t.contact.sendAnother}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
-                <h2 className="font-display text-3xl font-light text-stone-900 mb-8">Envíanos un mensaje</h2>
+                <h2 className="font-display text-3xl font-light text-stone-900 mb-8">{t.contact.formTitle}</h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
-                    <label className="text-xs text-stone-500 tracking-wide block mb-2">Nombre *</label>
+                    <label className="text-xs text-stone-500 tracking-wide block mb-2">{t.contact.formName} *</label>
                     <input
                       name="nombre"
                       value={form.nombre}
                       onChange={handleChange}
                       required
-                      placeholder="Tu nombre"
                       className="w-full border border-stone-200 px-4 py-3 text-sm focus:outline-none focus:border-brand-green transition-colors"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-stone-500 tracking-wide block mb-2">Email *</label>
+                    <label className="text-xs text-stone-500 tracking-wide block mb-2">{t.contact.formEmail} *</label>
                     <input
                       name="email"
                       type="email"
                       value={form.email}
                       onChange={handleChange}
                       required
-                      placeholder="tu@email.com"
                       className="w-full border border-stone-200 px-4 py-3 text-sm focus:outline-none focus:border-brand-green transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs text-stone-500 tracking-wide block mb-2">Teléfono</label>
+                  <label className="text-xs text-stone-500 tracking-wide block mb-2">{t.contact.formPhone}</label>
                   <input
                     name="telefono"
                     value={form.telefono}
                     onChange={handleChange}
-                    placeholder="+34 600 000 000"
                     className="w-full border border-stone-200 px-4 py-3 text-sm focus:outline-none focus:border-brand-green transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs text-stone-500 tracking-wide block mb-2">Mensaje *</label>
+                  <label className="text-xs text-stone-500 tracking-wide block mb-2">{t.contact.formMessage} *</label>
                   <textarea
                     name="mensaje"
                     value={form.mensaje}
                     onChange={handleChange}
                     required
                     rows={6}
-                    placeholder="Cuéntanos qué necesitas..."
                     className="w-full border border-stone-200 px-4 py-3 text-sm focus:outline-none focus:border-brand-green transition-colors resize-none"
                   />
                 </div>
@@ -168,16 +171,16 @@ export default function ContactoPage() {
                   disabled={loading}
                   className="btn-primary w-full py-4 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {loading ? 'Enviando...' : 'Enviar mensaje'}
+                  {loading ? t.contact.formSending : t.contact.formSubmit}
                 </button>
                 {error && (
                   <p className="text-xs text-red-600 text-center">{error}</p>
                 )}
 
                 <p className="text-xs text-stone-400 text-center">
-                  Al enviar aceptas nuestra{' '}
+                  {t.contact.privacyNote}{' '}
                   <Link href="/politica-privacidad" className="underline hover:text-stone-600">
-                    política de privacidad
+                    {t.contact.privacyLink}
                   </Link>
                   .
                 </p>
@@ -187,12 +190,12 @@ export default function ContactoPage() {
 
           <div className="lg:col-span-2 space-y-10">
             <div>
-              <h2 className="font-display text-3xl font-light text-stone-900 mb-8">Información</h2>
+              <h2 className="font-display text-3xl font-light text-stone-900 mb-8">{t.contact.infoTitle}</h2>
               <div className="space-y-6">
                 <div className="flex gap-4">
                   <span className="shrink-0 text-stone-500"><PhoneIcon /></span>
                   <div>
-                    <p className="text-xs text-stone-400 tracking-wide mb-1">{CONTACT.phone.label}</p>
+                    <p className="text-xs text-stone-400 tracking-wide mb-1">{t.common.phone}</p>
                     <a href={phoneHref} className="text-stone-700 text-sm hover:text-stone-900 transition-colors">
                       {CONTACT.phone.display}
                     </a>
@@ -203,7 +206,7 @@ export default function ContactoPage() {
                   <div className="flex gap-4">
                     <span className="shrink-0 text-stone-500"><MailIcon /></span>
                     <div>
-                      <p className="text-xs text-stone-400 tracking-wide mb-1">Email</p>
+                      <p className="text-xs text-stone-400 tracking-wide mb-1">{t.contact.formEmail}</p>
                       <a href={emailHref} className="text-stone-700 text-sm hover:text-stone-900 transition-colors break-all">
                         {CONTACT.email}
                       </a>
@@ -218,7 +221,7 @@ export default function ContactoPage() {
                     </svg>
                   </span>
                   <div>
-                    <p className="text-xs text-stone-400 tracking-wide mb-1">WhatsApp</p>
+                    <p className="text-xs text-stone-400 tracking-wide mb-1">{t.footer.whatsapp}</p>
                     <a
                       href={whatsappHref}
                       target="_blank"
@@ -233,7 +236,7 @@ export default function ContactoPage() {
                 <div className="flex gap-4">
                   <span className="shrink-0 text-stone-500"><MapPinIcon /></span>
                   <div>
-                    <p className="text-xs text-stone-400 tracking-wide mb-1">{OFFICES.primary.label}</p>
+                    <p className="text-xs text-stone-400 tracking-wide mb-1">{t.common.office}</p>
                     <a
                       href={mapsHref}
                       target="_blank"
@@ -255,9 +258,9 @@ export default function ContactoPage() {
                     </svg>
                   </span>
                   <div>
-                    <p className="text-xs text-stone-400 tracking-wide mb-2">Horario</p>
+                    <p className="text-xs text-stone-400 tracking-wide mb-2">{t.contact.hoursTitle}</p>
                     <ul className="space-y-1 text-stone-700 text-sm">
-                      {BUSINESS_HOURS_SCHEDULE.map((item) => (
+                      {schedule.map((item) => (
                         <li key={item.day} className="flex justify-between gap-4 max-w-xs">
                           <span className="text-stone-500">{item.day}</span>
                           <span>{item.hours}</span>
@@ -270,12 +273,12 @@ export default function ContactoPage() {
             </div>
 
             <div className="border-t border-stone-100 pt-8">
-              <p className="text-xs text-stone-400 tracking-widest uppercase mb-4">Otros canales</p>
+              <p className="text-xs text-stone-400 tracking-widest uppercase mb-4">{t.contact.otherChannels}</p>
               <div className="flex flex-wrap gap-4">
                 {[
-                  { name: 'WhatsApp', href: whatsappHref },
-                  { name: 'Google Maps', href: mapsHref },
-                  ...(hasEmail ? [{ name: 'Email', href: emailHref }] : []),
+                  { name: t.footer.whatsapp, href: whatsappHref },
+                  { name: t.contact.googleMaps, href: mapsHref },
+                  ...(hasEmail ? [{ name: t.contact.formEmail, href: emailHref }] : []),
                 ].map((social) => (
                   <a
                     key={social.name}
