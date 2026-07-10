@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { REVIEWS } from '@/data/reviews'
+import { useTranslation } from '@/components/i18n/LanguageProvider'
 
 function StarRow() {
   return (
-    <div className="flex items-center gap-1.5" aria-label="Valoracion excelente">
+    <div className="flex items-center gap-1.5" aria-label="Valoración excelente">
       {Array.from({ length: 5 }).map((_, idx) => (
         <svg
           key={idx}
@@ -22,6 +23,7 @@ function StarRow() {
 }
 
 export function ReviewsCarousel() {
+  const { t } = useTranslation()
   const [isVisible, setIsVisible] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
@@ -133,39 +135,15 @@ export function ReviewsCarousel() {
     <section ref={rootRef} className="bg-stone-50 py-20 md:py-24 px-6 md:px-10 overflow-hidden">
       <div className="max-w-7xl mx-auto">
         <div
-          className={`mb-12 md:mb-14 transition-all duration-700 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`}
-        >
-          <div className="mx-auto grid max-w-5xl grid-cols-1 gap-3 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:grid-cols-3 sm:gap-0 sm:p-2">
-            {[
-              { value: '+500', label: 'propiedades vendidas' },
-              { value: '< 60 días', label: 'tiempo medio de cierre' },
-              { value: '+150', label: 'reseñas en Google' },
-            ].map((stat, idx) => (
-              <div
-                key={stat.label}
-                className={`flex flex-col items-center justify-center rounded-xl px-6 py-5 text-center ${
-                  idx !== 2 ? 'sm:border-r sm:border-stone-200' : ''
-                }`}
-              >
-                <p className="font-display text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">{stat.value}</p>
-                <p className="mt-1.5 text-[11px] uppercase tracking-[0.14em] text-stone-500">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div
           className={`text-center max-w-3xl mx-auto mb-10 md:mb-12 transition-all duration-700 ${
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
           }`}
         >
-          <p className="text-gold text-xs tracking-[0.3em] uppercase mb-3">Opiniones</p>
-          <h2 className="section-title mb-5">Nuestra prioridad: el cliente</h2>
+          <p className="text-gold text-xs tracking-[0.3em] uppercase mb-3">{t.home.reviewsEyebrow}</p>
+          <h2 className="section-title mb-5">{t.home.reviewsTitle}</h2>
           <div className="flex flex-col items-center gap-2 text-stone-700">
             <StarRow />
-            <p className="text-base md:text-lg font-medium">Líderes en ofrecer un servicio adaptado a las necesidades del cliente</p>
+            <p className="text-base md:text-lg font-medium">{t.home.reviewsSubtitle}</p>
           </div>
         </div>
 
@@ -187,7 +165,7 @@ export function ReviewsCarousel() {
                 <div key={`${review.id}-${idx}`} className="shrink-0 w-[86vw] sm:w-[68vw] md:w-[44vw] lg:w-[31vw]">
                   <article className="card-hover h-full min-h-56 bg-white border border-stone-200 p-6 md:p-7 rounded-lg shadow-sm hover:shadow-lg">
                     <StarRow />
-                    <p className="text-stone-600 text-sm md:text-base leading-relaxed mt-4">"{review.text}"</p>
+                    <p className="text-stone-600 text-sm md:text-base leading-relaxed mt-4">&ldquo;{review.text}&rdquo;</p>
                     <p className="mt-6 text-stone-900 font-semibold">{review.name}</p>
                   </article>
                 </div>
