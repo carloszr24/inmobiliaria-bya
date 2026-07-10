@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import {
   AGENT,
-  BUSINESS_HOURS,
   CONTACT,
   OFFICES,
   emailHref,
@@ -28,7 +27,7 @@ export function Footer() {
               {OFFICES.primary.full}
               <br />
               <br />
-              {AGENT.tagline}
+              {t.misc.tagline}
             </p>
           </div>
           <div>
@@ -60,7 +59,7 @@ export function Footer() {
                   {t.footer.whatsapp}: +34 {CONTACT.phone.display}
                 </a>
               </li>
-              <li className="text-stone-600">{BUSINESS_HOURS}</li>
+              <li className="text-stone-600">{t.misc.businessHours}</li>
               <li className="pt-2">
                 <p className="text-stone-500 text-xs mb-0.5">{t.common.office}</p>
                 <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-brand-green">

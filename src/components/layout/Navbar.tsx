@@ -198,7 +198,7 @@ export function Navbar() {
             <button
               className={cn('p-2 transition-colors', transparent ? 'text-white' : 'text-stone-600')}
               onClick={() => setOpen(!open)}
-              aria-label="Menu"
+              aria-label={t.misc.menu}
             >
               <div className="w-5 space-y-1.5">
                 <span

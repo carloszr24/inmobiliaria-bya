@@ -5,8 +5,10 @@ import { REVIEWS } from '@/data/reviews'
 import { useTranslation } from '@/components/i18n/LanguageProvider'
 
 function StarRow() {
+  const { t } = useTranslation()
+
   return (
-    <div className="flex items-center gap-1.5" aria-label="Valoración excelente">
+    <div className="flex items-center gap-1.5" aria-label={t.propertiesUi.excellentRating}>
       {Array.from({ length: 5 }).map((_, idx) => (
         <svg
           key={idx}
@@ -150,7 +152,7 @@ export function ReviewsCarousel() {
         <div className={`transition-all duration-700 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <div
             className="overflow-hidden select-none touch-pan-y"
-            aria-label="Carrusel de reseñas de clientes"
+            aria-label={t.propertiesUi.reviewsCarousel}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}

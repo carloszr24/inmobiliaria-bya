@@ -1,8 +1,7 @@
 import { Suspense } from 'react'
 import { filterProperties, getPublicProperties } from '@/lib/properties-store'
 import { listProvincesFromProperties } from '@/lib/property-location'
-import { PropertyCard } from '@/components/properties/PropertyCard'
-import { PropertyFilters } from '@/components/properties/PropertyFilters'
+import { PropertiesPageClient } from '@/components/properties/PropertiesPageClient'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,39 +28,8 @@ export default async function PropiedadesPage({
   const properties = filterProperties(allProperties, searchParams)
 
   return (
-    <div className="pt-24 md:pt-[8.5rem]">
-      <div className="bg-stone-950 text-white py-20 px-6 md:px-10">
-        <div className="max-w-7xl mx-auto">
-          <p className="text-gold text-xs tracking-[0.3em] uppercase mb-4">Propiedades</p>
-          <h1 className="font-display text-5xl md:text-6xl font-light">Propiedades</h1>
-          <p className="text-stone-400 mt-4 text-lg font-light">
-            {properties.length} inmueble{properties.length !== 1 ? 's' : ''} disponible
-            {properties.length !== 1 ? 's' : ''}
-          </p>
-        </div>
-      </div>
-
-      <Suspense fallback={<div className="skeleton h-40 w-full" />}>
-        <PropertyFilters availableProvinces={availableProvinces} />
-      </Suspense>
-
-      <div className="max-w-7xl mx-auto px-6 md:px-10 py-14">
-        {properties.length === 0 ? (
-          <div className="border border-dashed border-stone-200 py-32 text-center">
-            <p className="mb-2 text-lg text-stone-400">Sin resultados</p>
-            <p className="mb-6 text-sm text-stone-400">Prueba ajustando los filtros o explora todo el catálogo</p>
-            <a href="/propiedades" className="btn-primary px-8 py-3 text-sm">
-              Ver todas las propiedades
-            </a>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-            {properties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+    <Suspense fallback={<div className="skeleton h-40 w-full" />}>
+      <PropertiesPageClient properties={properties} availableProvinces={availableProvinces} />
+    </Suspense>
   )
 }

@@ -1,3 +1,13 @@
+import { labelsDe, labelsEn, labelsEs, type LabelsDictionary } from '@/lib/i18n/dict-labels'
+import { miscUiDe, miscUiEn, miscUiEs, type MiscUiDictionary } from '@/lib/i18n/dict-misc'
+import {
+  propertiesUiDe,
+  propertiesUiEn,
+  propertiesUiEs,
+  type PropertiesUiDictionary,
+} from '@/lib/i18n/dict-properties-ui'
+import { valuationDe, valuationEn, valuationEs, type ValuationDictionary } from '@/lib/i18n/dict-valuation'
+
 export type Locale = 'es' | 'en' | 'de'
 
 export const LOCALES: { code: Locale; label: string; flag: string; ariaLabel: string }[] = [
@@ -114,6 +124,10 @@ export type Dictionary = {
     office: string
     phone: string
   }
+  propertiesUi: PropertiesUiDictionary
+  valuation: ValuationDictionary
+  misc: MiscUiDictionary
+  labels: LabelsDictionary
 }
 
 const es: Dictionary = {
@@ -229,6 +243,10 @@ const es: Dictionary = {
     office: 'Oficina',
     phone: 'Teléfono',
   },
+  propertiesUi: propertiesUiEs,
+  valuation: valuationEs,
+  misc: miscUiEs,
+  labels: labelsEs,
 }
 
 const en: Dictionary = {
@@ -342,6 +360,10 @@ const en: Dictionary = {
     office: 'Office',
     phone: 'Phone',
   },
+  propertiesUi: propertiesUiEn,
+  valuation: valuationEn,
+  misc: miscUiEn,
+  labels: labelsEn,
 }
 
 const de: Dictionary = {
@@ -455,6 +477,10 @@ const de: Dictionary = {
     office: 'Büro',
     phone: 'Telefon',
   },
+  propertiesUi: propertiesUiDe,
+  valuation: valuationDe,
+  misc: miscUiDe,
+  labels: labelsDe,
 }
 
 export const dictionaries: Record<Locale, Dictionary> = { es, en, de }

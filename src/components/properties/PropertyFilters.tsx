@@ -8,17 +8,17 @@ import {
   PROPERTY_OPERATIONS,
   PROPERTY_STATUSES,
   PROPERTY_TYPES,
-  OPERATION_LABELS,
-  STATUS_LABELS,
-  TYPE_LABELS,
 } from '@/lib/utils'
 import { PROPERTY_EXTRA_OPTIONS } from '@/lib/property-extras'
+import { useTranslation } from '@/components/i18n/LanguageProvider'
+import { getLabel } from '@/lib/i18n/format'
 
 const PRICE_MIN = 0
 const PRICE_MAX = 1000000
 
-function formatEuro(value: number): string {
-  return new Intl.NumberFormat('es-ES', {
+function formatEuro(value: number, locale: string): string {
+  const localeTag = locale === 'es' ? 'es-ES' : locale === 'de' ? 'de-DE' : 'en-GB'
+  return new Intl.NumberFormat(localeTag, {
     style: 'currency',
     currency: 'EUR',
     maximumFractionDigits: 0,
@@ -40,6 +40,8 @@ function parseSelectedExtras(extras: string | null, legacyExtra: string | null):
 export function PropertyFilters({ availableProvinces }: { availableProvinces: string[] }) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { t, locale } = useTranslation()
+  const ui = t.propertiesUi
 
   const type = searchParams.get('type') || ''
   const operation = searchParams.get('operation') || ''
@@ -66,26 +68,35 @@ export function PropertyFilters({ availableProvinces }: { availableProvinces: st
 
   const [open, setOpen] = useState(Boolean(hasFilters))
 
-  const updateParams = useCallback((mutate: (params: URLSearchParams) => void) => {
-    const params = new URLSearchParams(searchParams.toString())
-    mutate(params)
-    params.delete('extra')
-    router.replace(`/propiedades?${params.toString()}`, { scroll: false })
-  }, [router, searchParams])
+  const updateParams = useCallback(
+    (mutate: (params: URLSearchParams) => void) => {
+      const params = new URLSearchParams(searchParams.toString())
+      mutate(params)
+      params.delete('extra')
+      router.replace(`/propiedades?${params.toString()}`, { scroll: false })
+    },
+    [router, searchParams]
+  )
 
-  const updateParam = useCallback((key: string, value: string) => {
-    updateParams((params) => {
-      if (value) params.set(key, value)
-      else params.delete(key)
-    })
-  }, [updateParams])
+  const updateParam = useCallback(
+    (key: string, value: string) => {
+      updateParams((params) => {
+        if (value) params.set(key, value)
+        else params.delete(key)
+      })
+    },
+    [updateParams]
+  )
 
-  const setExtras = useCallback((values: string[]) => {
-    updateParams((params) => {
-      if (values.length > 0) params.set('extras', values.join(','))
-      else params.delete('extras')
-    })
-  }, [updateParams])
+  const setExtras = useCallback(
+    (values: string[]) => {
+      updateParams((params) => {
+        if (values.length > 0) params.set('extras', values.join(','))
+        else params.delete('extras')
+      })
+    },
+    [updateParams]
+  )
 
   const clearAll = () => {
     router.replace('/propiedades', { scroll: false })
@@ -102,10 +113,10 @@ export function PropertyFilters({ availableProvinces }: { availableProvinces: st
             className="inline-flex items-center gap-2 text-sm text-stone-800 hover:text-stone-950 transition-colors"
             aria-expanded={open}
           >
-            <span className="font-medium">Filtros</span>
+            <span className="font-medium">{ui.filters}</span>
             {hasFilters && (
               <span className="rounded-full bg-brand-green/10 px-2 py-0.5 text-[11px] font-medium text-brand-green">
-                Activos
+                {ui.active}
               </span>
             )}
             <svg
@@ -123,7 +134,7 @@ export function PropertyFilters({ availableProvinces }: { availableProvinces: st
           </button>
           {hasFilters && (
             <button onClick={clearAll} className="text-sm text-brand-green hover:text-brand-green-dark transition-colors">
-              Limpiar
+              {ui.clear}
             </button>
           )}
         </div>
@@ -136,144 +147,145 @@ export function PropertyFilters({ availableProvinces }: { availableProvinces: st
           <div className="overflow-hidden">
             <div className="pb-4 pt-1">
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <div>
-              <label className="text-xs text-stone-500 mb-1.5 block">Tipo de inmueble</label>
-              <select value={type} onChange={(e) => updateParam('type', e.target.value)} className={selectClass}>
-                <option value="">Todos</option>
-                {PROPERTY_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {TYPE_LABELS[t]}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-xs text-stone-500 mb-1.5 block">Operación</label>
-              <select value={operation} onChange={(e) => updateParam('operation', e.target.value)} className={selectClass}>
-                <option value="">Todas</option>
-                {PROPERTY_OPERATIONS.map((op) => (
-                  <option key={op} value={op}>
-                    {OPERATION_LABELS[op]}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-xs text-stone-500 mb-1.5 block">Estado</label>
-              <select value={status} onChange={(e) => updateParam('status', e.target.value)} className={selectClass}>
-                <option value="">Todos</option>
-                {PROPERTY_STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {STATUS_LABELS[s]}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {availableProvinces.length > 0 && (
-              <div>
-                <label className="text-xs text-stone-500 mb-1.5 block">Provincia</label>
-                <select value={province} onChange={(e) => updateParam('province', e.target.value)} className={selectClass}>
-                  <option value="">Todas</option>
-                  {availableProvinces.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <div>
-              <label className="text-xs text-stone-500 mb-1.5 block">Habitaciones</label>
-              <select value={bedrooms} onChange={(e) => updateParam('bedrooms', e.target.value)} className={selectClass}>
-                <option value="">Cualquiera</option>
-                {BEDROOM_FILTER_OPTIONS.map((n) => (
-                  <option key={n} value={n}>
-                    {n === '4' ? '4 o más' : n}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-xs text-stone-500 mb-1.5 block">Baños</label>
-              <select value={bathrooms} onChange={(e) => updateParam('bathrooms', e.target.value)} className={selectClass}>
-                <option value="">Cualquiera</option>
-                {BATHROOM_FILTER_OPTIONS.map((n) => (
-                  <option key={n} value={n}>
-                    {n === '3' ? '3 o más' : n}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-xs text-stone-500 mb-1.5 block">Precio mínimo</label>
-              <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-stone-400">€</span>
-                <input
-                  type="number"
-                  min={PRICE_MIN}
-                  max={PRICE_MAX}
-                  value={minPriceValue}
-                  onChange={(e) => updateParam('minPrice', e.target.value)}
-                  className="w-full bg-white border border-stone-200 rounded-full pl-7 pr-4 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-stone-400"
-                  placeholder={formatEuro(PRICE_MIN)}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs text-stone-500 mb-1.5 block">Precio máximo</label>
-              <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-stone-400">€</span>
-                <input
-                  type="number"
-                  min={PRICE_MIN}
-                  max={PRICE_MAX}
-                  value={maxPriceValue}
-                  onChange={(e) => updateParam('maxPrice', e.target.value)}
-                  className="w-full bg-white border border-stone-200 rounded-full pl-7 pr-4 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-stone-400"
-                  placeholder={formatEuro(PRICE_MAX)}
-                />
-              </div>
-            </div>
-            <div className="sm:col-span-2 lg:col-span-3 xl:col-span-4">
-              <label className="text-xs text-stone-500 mb-1.5 block">Extras</label>
-              <div className="rounded-2xl border border-stone-200 bg-white p-3">
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {PROPERTY_EXTRA_OPTIONS.map((option) => {
-                    const checked = selectedExtras.includes(option.value)
-                    return (
-                      <label
-                        key={option.value}
-                        className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-sm transition-colors ${
-                          checked
-                            ? 'border-brand-green bg-brand-green/5 text-stone-900'
-                            : 'border-transparent text-stone-700 hover:bg-stone-50'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => {
-                            const next = checked
-                              ? selectedExtras.filter((value) => value !== option.value)
-                              : [...selectedExtras, option.value]
-                            setExtras(next)
-                          }}
-                          className="accent-brand-green"
-                        />
-                        {option.label}
-                      </label>
-                    )
-                  })}
+                <div>
+                  <label className="text-xs text-stone-500 mb-1.5 block">{ui.propertyType}</label>
+                  <select value={type} onChange={(e) => updateParam('type', e.target.value)} className={selectClass}>
+                    <option value="">{ui.all}</option>
+                    {PROPERTY_TYPES.map((propertyType) => (
+                      <option key={propertyType} value={propertyType}>
+                        {getLabel(locale, 'types', propertyType)}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </div>
-            </div>
+
+                <div>
+                  <label className="text-xs text-stone-500 mb-1.5 block">{ui.operation}</label>
+                  <select value={operation} onChange={(e) => updateParam('operation', e.target.value)} className={selectClass}>
+                    <option value="">{ui.all}</option>
+                    {PROPERTY_OPERATIONS.map((op) => (
+                      <option key={op} value={op}>
+                        {getLabel(locale, 'operations', op)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs text-stone-500 mb-1.5 block">{ui.status}</label>
+                  <select value={status} onChange={(e) => updateParam('status', e.target.value)} className={selectClass}>
+                    <option value="">{ui.all}</option>
+                    {PROPERTY_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {getLabel(locale, 'statuses', s)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {availableProvinces.length > 0 && (
+                  <div>
+                    <label className="text-xs text-stone-500 mb-1.5 block">{ui.province}</label>
+                    <select value={province} onChange={(e) => updateParam('province', e.target.value)} className={selectClass}>
+                      <option value="">{ui.all}</option>
+                      {availableProvinces.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label className="text-xs text-stone-500 mb-1.5 block">{ui.bedroomsFilter}</label>
+                  <select value={bedrooms} onChange={(e) => updateParam('bedrooms', e.target.value)} className={selectClass}>
+                    <option value="">{ui.any}</option>
+                    {BEDROOM_FILTER_OPTIONS.map((n) => (
+                      <option key={n} value={n}>
+                        {n === '4' ? ui.fourOrMore : n}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs text-stone-500 mb-1.5 block">{ui.bathroomsFilter}</label>
+                  <select value={bathrooms} onChange={(e) => updateParam('bathrooms', e.target.value)} className={selectClass}>
+                    <option value="">{ui.any}</option>
+                    {BATHROOM_FILTER_OPTIONS.map((n) => (
+                      <option key={n} value={n}>
+                        {n === '3' ? ui.threeOrMore : n}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs text-stone-500 mb-1.5 block">{ui.minPrice}</label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-stone-400">€</span>
+                    <input
+                      type="number"
+                      min={PRICE_MIN}
+                      max={PRICE_MAX}
+                      value={minPriceValue}
+                      onChange={(e) => updateParam('minPrice', e.target.value)}
+                      className="w-full bg-white border border-stone-200 rounded-full pl-7 pr-4 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-stone-400"
+                      placeholder={formatEuro(PRICE_MIN, locale)}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs text-stone-500 mb-1.5 block">{ui.maxPrice}</label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-stone-400">€</span>
+                    <input
+                      type="number"
+                      min={PRICE_MIN}
+                      max={PRICE_MAX}
+                      value={maxPriceValue}
+                      onChange={(e) => updateParam('maxPrice', e.target.value)}
+                      className="w-full bg-white border border-stone-200 rounded-full pl-7 pr-4 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-stone-400"
+                      placeholder={formatEuro(PRICE_MAX, locale)}
+                    />
+                  </div>
+                </div>
+
+                <div className="sm:col-span-2 lg:col-span-3 xl:col-span-4">
+                  <label className="text-xs text-stone-500 mb-1.5 block">{ui.extras}</label>
+                  <div className="rounded-2xl border border-stone-200 bg-white p-3">
+                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      {PROPERTY_EXTRA_OPTIONS.map((option) => {
+                        const checked = selectedExtras.includes(option.value)
+                        return (
+                          <label
+                            key={option.value}
+                            className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-sm transition-colors ${
+                              checked
+                                ? 'border-brand-green bg-brand-green/5 text-stone-900'
+                                : 'border-transparent text-stone-700 hover:bg-stone-50'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => {
+                                const next = checked
+                                  ? selectedExtras.filter((value) => value !== option.value)
+                                  : [...selectedExtras, option.value]
+                                setExtras(next)
+                              }}
+                              className="accent-brand-green"
+                            />
+                            {getLabel(locale, 'extras', option.value)}
+                          </label>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

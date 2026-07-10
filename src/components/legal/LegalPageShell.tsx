@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useTranslation } from '@/components/i18n/LanguageProvider'
 
 type Props = {
   eyebrow: string
@@ -7,6 +10,8 @@ type Props = {
 }
 
 export function LegalPageShell({ eyebrow, title, children }: Props) {
+  const { t } = useTranslation()
+
   return (
     <div className="pt-24 md:pt-[8.5rem]">
       <div className="bg-stone-950 text-white py-16 px-6 md:px-10">
@@ -20,11 +25,11 @@ export function LegalPageShell({ eyebrow, title, children }: Props) {
         {children}
         <p className="text-stone-500 text-sm text-left">
           <Link href="/contacto" className="text-brand-green hover:underline">
-            Volver a contacto
+            {t.misc.backToContact}
           </Link>
           {' · '}
           <Link href="/aviso-legal" className="text-brand-green hover:underline">
-            Aviso legal
+            {t.misc.legalNoticeLink}
           </Link>
         </p>
       </div>
